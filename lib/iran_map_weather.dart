@@ -329,14 +329,14 @@ class _IranMapPainter extends CustomPainter {
       ..color = borderColor.withValues(alpha: 0.28)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
-    final dividers = [
-      (Offset(0.30, 0.18), Offset(0.34, 0.38)),
-      (Offset(0.50, 0.15), Offset(0.49, 0.41)),
-      (Offset(0.70, 0.21), Offset(0.62, 0.42)),
-      (Offset(0.22, 0.48), Offset(0.43, 0.51)),
-      (Offset(0.50, 0.45), Offset(0.67, 0.61)),
-      (Offset(0.34, 0.62), Offset(0.45, 0.78)),
-      (Offset(0.58, 0.64), Offset(0.70, 0.76)),
+    const dividers = [
+      (const Offset(0.30, 0.18), const Offset(0.34, 0.38)),
+      (const Offset(0.50, 0.15), const Offset(0.49, 0.41)),
+      (const Offset(0.70, 0.21), const Offset(0.62, 0.42)),
+      (const Offset(0.22, 0.48), const Offset(0.43, 0.51)),
+      (const Offset(0.50, 0.45), const Offset(0.67, 0.61)),
+      (const Offset(0.34, 0.62), const Offset(0.45, 0.78)),
+      (const Offset(0.58, 0.64), const Offset(0.70, 0.76)),
     ];
     for (final (start, end) in dividers) {
       canvas.drawLine(
