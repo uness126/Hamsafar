@@ -2,7 +2,7 @@ import 'coordinates.dart';
 
 class TravelRoute {
   TravelRoute({
-    required this.geometry,
+    required Iterable<Coordinates> geometry,
     required this.distanceMeters,
     required this.durationSeconds,
   })  : assert(distanceMeters >= 0),
