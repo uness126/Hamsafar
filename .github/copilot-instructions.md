@@ -1,158 +1,78 @@
 # Copilot Instructions — Hamsafar
 
-این فایل دستورالعمل اختصاصی Copilot برای مخزن `uness126/Hamsafar` است. در صورت تعارض بین این دستورالعمل و Issue فعال، معیار پذیرش Issue اولویت دارد؛ اما هیچ Issueای مجوز جعل داده یا اعلام موفقیت بدون تست واقعی نیست.
+## Source of truth and current direction
+- Read the active GitHub Issue and its acceptance criteria before changing anything.
+- The target client is **Android Native using Kotlin and Jetpack Compose**. Flutter/Dart is the legacy implementation being migrated under Issue #20.
+- Do not add new Flutter/Dart code, packages, workflows, or feature work. Do not remove legacy Flutter files until Issue #20 explicitly verifies feature parity and approves their removal.
+- Preserve the product scope: Persian road-trip planning in Iran.
+- Preserve the agreed architecture: Presentation, Domain, Data, Core. Keep Domain independent of Android, Compose, network and persistence frameworks.
+- No custom backend or server-side database. The Android app calls approved third-party providers directly. Keep user trip data local unless a separately approved issue changes this decision.
 
-## 1. محصولی که در این مخزن می‌سازیم
+## Required issue lifecycle
+For every executable Issue:
+1. Before implementation begins, move it to **In progress**. Planning/review alone does not count as implementation.
+2. As each acceptance criterion or checklist item is implemented **and verified**, update that exact item to `[x]`. Leave incomplete or unverified items as `[ ]`.
+3. If blocked, keep the Issue open/In progress, document the blocker and remaining work in an Issue comment, and do not mark it Done.
+4. Only when every acceptance criterion is complete and verified, mark all corresponding checklist items `[x]`, report test evidence, and close the Issue as **completed**.
+5. A PR, code written, or successful compilation alone does not mean the Issue is complete.
+6. If GitHub Projects is used, synchronize the project Status with the Issue's actual lifecycle; do not claim synchronization unless verified.
+7. Never check a box or close an Issue merely to make progress appear better.
 
-هم‌سفر یک اپلیکیشن Flutter برای برنامه‌ریزی سفرهای جاده‌ای داخل ایران است؛ محصول نهایی باید روی Android قابل نصب و استفاده باشد، نه صرفاً یک نمونه نمایشی.
+## Architecture and implementation
+- Presentation: Jetpack Compose screens and AndroidX ViewModels; keep UI state and side effects explicit.
+- Domain: Kotlin models, repository interfaces and use cases only where they add meaningful domain orchestration. No Android imports.
+- Data: repository implementations, remote DTOs/API clients and local persistence adapters.
+- Core: shared result/error types, configuration and genuinely cross-cutting utilities.
+- Keep dependencies flowing inward: Presentation -> Domain; Data implements Domain contracts; Domain must not depend on outer layers.
+- Prefer AndroidX and Kotlin standard libraries. Add dependencies only when justified; record the reason.
+- Keep navigation, state handling and dependency injection consistent; avoid introducing multiple competing frameworks.
+- Use coroutines/Flow for asynchronous work where appropriate. Handle cancellation and lifecycle correctly.
+- Use Gradle version catalogs or centralized dependency management when the project establishes them. Do not invent incompatible versions; verify the Android Gradle Plugin, Kotlin, Gradle and JDK compatibility.
+- Keep API keys, tokens, signing keys and other secrets out of source, APK assets, BuildConfig values shipped in the APK, public Remote Config, logs and documentation. A value embedded in an APK is not secret.
+- Remote JSON may contain public configuration only. Use HTTPS, schema/version validation, bounded caching, safe defaults and offline behavior.
 
-جریان اصلی کاربر:
-1. تعیین مبدأ، مقصد، تاریخ حرکت، مدت سفر، وسیله نقلیه و علایق.
-2. مشاهده مسیر واقعی رانندگی روی نقشه ایران.
-3. پیدا کردن شهرها، جاذبه‌ها و توقفگاه‌های مرتبط با مسیر.
-4. انتخاب و مرتب‌سازی توقفگاه‌ها.
-5. مشاهده پیش‌بینی آب‌وهوا برای مقصد و نقاط مهم مسیر در تاریخ سفر، در صورت موجود بودن داده معتبر.
-6. ساخت و ویرایش برنامه سفر روزبه‌روز.
-7. ذخیره، بازکردن، ویرایش و حذف سفرها.
-8. دریافت APK قابل نصب و تست‌شده.
+## Product and data integrity
+- Persian is the primary language and RTL is the default UI direction.
+- Clearly label sample/demo data. Never present mock routes, sample weather, static POIs or placeholder responses as live data.
+- For routing, use actual road-network geometry from the selected provider; never substitute a straight line and call it a route.
+- For POIs, use real provider results near the calculated route and document attribution/licensing.
+- For weather, match coordinates and travel date to the provider forecast horizon. If unavailable, say so; do not relabel historical/average data as a forecast.
+- Keep trip persistence local unless an approved Issue explicitly changes scope. Do not introduce accounts, cloud sync or a backend by assumption.
+- Validate external responses and handle loading, empty, error, offline, timeout, retry and rate-limit states.
 
-زبان اصلی رابط کاربری فارسی است و RTL باید در تمام صفحات رعایت شود. تمرکز محصول ایران است؛ پوشش جغرافیایی سرویس‌ها در ایران یک معیار انتخاب فنی است، نه جزئیات فرعی.
+## Workflow before coding
+1. Read the Issue, acceptance criteria, dependencies and related comments.
+2. Inspect the current branch, working tree, existing implementation, tests and CI workflow.
+3. Identify the smallest in-scope change. Do not perform unrelated refactors.
+4. For migration work, preserve a feature inventory and map Flutter behavior to its Kotlin/Compose equivalent before deleting legacy files.
+5. Update the Issue to In progress when implementation starts.
 
-## 2. وضعیت واقعی فعلی مخزن (Baseline)
+## Testing and quality
+- Use the repository's actual Gradle wrapper and documented JDK/SDK versions.
+- Run relevant checks when the environment supports them, typically:
+  - `./gradlew test`
+  - `./gradlew lint` (if configured)
+  - `./gradlew assembleDebug` or the task required by the Issue
+  - relevant instrumented/UI tests only when an emulator/device is available.
+- Do not claim a command passed unless it was actually executed and its result observed.
+- If the required SDK, emulator, credentials or network access is unavailable, report the exact validation as Not run/Blocked.
+- Use deterministic unit tests with fakes/mocks; routine tests must not consume paid third-party API quota.
+- Never delete, skip or weaken tests merely to get a green build.
+- Verify RTL, accessibility semantics, text scaling, common Android screen sizes and lifecycle behavior where relevant.
 
-این موارد از شاخه `main` در زمان نگارش این فایل بررسی شده‌اند. پیش از هر تغییر، وضعیت جاری مخزن را دوباره بررسی کن؛ ممکن است تغییر کرده باشد.
+## Scope and Git discipline
+- Work only on the branch/Issue requested. Do not commit directly to `main`.
+- Do not merge a PR or bypass required review/approval.
+- Do not close unrelated Issues, alter product requirements or add backend infrastructure.
+- Inspect existing workflows before editing CI; update the Flutter workflow to Gradle only as part of the Kotlin migration, avoiding duplicate workflows.
+- Do not remove Flutter/Dart files until Kotlin feature parity, tests and build are verified under Issue #20.
 
-- پروژه Flutter است و نام package فعلی در `pubspec.yaml` برابر `travelmate` است. تغییر نام package یا شناسه Android بدون نیاز روشن و هماهنگی انجام نشود.
-- محدودیت فعلی SDK در `pubspec.yaml` برابر `>=3.3.0 <4.0.0` است. نسخه یا constraint را بی‌دلیل بالا نبر.
-- وابستگی‌های فعلی محدود به Flutter، `flutter_localizations` و `cupertino_icons` هستند؛ در dev dependencies نیز `flutter_test` و `flutter_lints` وجود دارند.
-- کد اصلی فعلی در `lib/main.dart` و `lib/iran_map_weather.dart` قرار دارد.
-- تست‌های موجود در `test/widget_test.dart` و `test/iran_map_weather_test.dart` هستند.
-- `README.md` صراحتاً نسخه فعلی را MVP/نمونه اولیه معرفی می‌کند و مشخص کرده که مسیر دقیق جاده‌ای، داده واقعی آب‌وهوا، کشف آنلاین جاذبه‌ها، محاسبه مسیر، برنامه‌ریزی روزانه و ذخیره‌سازی دائمی هنوز کامل نشده‌اند.
-- وجود یک صفحه نقشه یا داده آب‌وهوای نمونه به معنی وجود سرویس مسیریابی یا Weather API عملیاتی نیست.
-- معماری، state management، dependency injection و لایه‌بندی را از قبل موجود فرض نکن. ابتدا کد را بررسی کن و سپس برای توسعه تدریجی ساختار مناسب پیشنهاد بده.
-
-**قانون مهم:** این Baseline را به‌عنوان توصیف وضعیت فعلی در نظر بگیر، نه محدودیت دائمی. پس از بررسی کد، اگر قابلیت یا ساختاری واقعاً اضافه شده است، آن را حفظ کن و دوباره‌کاری نکن.
-
-## 3. روش اجرای کار بر اساس GitHub Issues
-
-- هر بار فقط روی Issue مشخص‌شده کار کن و شرح و Acceptance Criteria همان Issue را مبنای محدوده قرار بده.
-- قبل از تغییر، فایل‌های مرتبط، ساختار پروژه، وابستگی‌ها، تست‌ها و تاریخچه تغییرات مرتبط را بررسی کن.
-- ابتدا یک برنامه کوتاه اجرایی ارائه بده؛ سپس تغییرات همان Issue را انجام بده.
-- کار را مرحله‌ای پیش ببر. زیرساخت یا قابلیت وابسته‌ای که هنوز پیاده‌سازی نشده، نباید با داده ثابت یا رفتار ساختگی جایگزین شود.
-- تغییرات غیرمرتبط، بازنویسی گسترده یا افزودن قابلیت خارج از Issue انجام نده.
-- رفتار فعلی قابل استفاده را حفظ کن، مگر اینکه Issue صریحاً تغییر آن را بخواهد.
-- اگر تصمیم فنی مهمی مثل انتخاب سرویس‌دهنده، هزینه، محدودیت پوشش ایران یا نیاز به کلید API روی ادامه کار اثر می‌گذارد، آن را شفاف کن؛ تصمیم را پنهانی و بدون مستندات قطعی نکن.
-- Issue را فقط به دلیل ساخته‌شدن UI تمام‌شده اعلام نکن.
-- بدون درخواست صریح، Issue را نبند، PR را merge نکن و تنظیمات مخزن را تغییر نده.
-- در گزارش نهایی، فقط دستورهایی را ذکر کن که واقعاً اجرا شده‌اند و نتیجه واقعی آن‌ها را بنویس.
-
-## 4. معماری و استاندارد کدنویسی
-
-- از Flutter و Dart و الگوهای رسمی و سازگار با نسخه پروژه استفاده کن.
-- ابتدا معماری موجود را ارزیابی کن. اگر کد فعلی فاقد جداسازی مسئولیت‌هاست، آن را تدریجی و متناسب با نیاز توسعه بده؛ معماری سنگین و غیرضروری تحمیل نکن.
-- UI فقط مسئول نمایش و دریافت ورودی باشد. قوانین کسب‌وکار، منطق برنامه‌ریزی سفر و ارتباط با APIها را داخل Widgetها انباشته نکن.
-- مسئولیت‌های Presentation، منطق دامنه و Data/Provider را تا حد نیاز از هم جدا نگه دار.
-- برای سرویس‌های بیرونی abstraction/repository مناسب داشته باش تا تعویض Provider به بازنویسی UI منجر نشود.
-- یک روش واحد و قابل فهم برای مدیریت state و تزریق وابستگی‌ها انتخاب کن؛ چند راهکار موازی و متداخل اضافه نکن.
-- قبل از افزودن هر package، سازگاری با نسخه SDK پروژه، نگهداری فعال، مجوز، حجم و ضرورت آن را بررسی کن.
-- null safety، نام‌گذاری روشن، کلاس‌های کوچک با مسئولیت مشخص و مدیریت صحیح async را رعایت کن.
-- از abstraction، generic framework و لایه‌های اضافی که نیاز واقعی ندارند پرهیز کن.
-
-## 5. نقشه و مسیریابی جاده‌ای ایران
-
-- مسیر رانندگی باید از سرویس مسیریابی جاده‌ای واقعی دریافت شود؛ اتصال مستقیم مختصات دو شهر با Polyline مستقیم، مسیر جاده‌ای محسوب نمی‌شود.
-- پیش از انتخاب Provider، پوشش جاده‌های ایران، کیفیت داده، محدودیت درخواست، قیمت، شرایط استفاده، نیاز به API key و الزامات attribution را بررسی و در مستندات ثبت کن.
-- Geometry برگشتی سرویس را روی نقشه نمایش بده و در صورت پشتیبانی، مسافت و مدت تخمینی رانندگی را از همان پاسخ دریافت کن.
-- مبدأ، مقصد و توقفگاه‌های انتخابی باید در محاسبه مسیر لحاظ شوند. با تغییر ترتیب یا تعداد توقفگاه‌ها، مسیر باید مجدداً محاسبه شود.
-- خطاهای عدم یافتن مسیر، timeout، قطع اینترنت، پاسخ نامعتبر و محدودیت نرخ درخواست را مدیریت کن.
-- استفاده از tile server عمومی را بدون بررسی محدودیت استفاده، caching و ظرفیت ترافیک، برای انتشار نهایی مناسب فرض نکن.
-- هیچ مسیر نمونه یا ساختگی را به‌عنوان مسیر واقعی به کاربر نمایش نده.
-
-## 6. شهرها، جاذبه‌ها و توقفگاه‌ها
-
-- شهرها و POIها باید با داده واقعی و بر اساس نزدیکی جغرافیایی به مسیر محاسبه‌شده کشف شوند.
-- فهرست ثابت شهرها یا جاذبه‌ها فقط برای تست، fixture یا preview مجاز است و نباید نتیجه جست‌وجوی واقعی معرفی شود.
-- افزودن و حذف توقفگاه و تغییر ترتیب آن‌ها باید در مدل سفر منعکس و باعث محاسبه مجدد مسیر شود.
-- اطلاعاتی مانند ساعت بازدید، امتیاز، توضیحات و هزینه فقط وقتی نمایش داده شوند که منبع داده آن‌ها را ارائه کرده باشد.
-- منبع داده، attribution و محدودیت‌های استفاده را رعایت و مستند کن.
-
-## 7. آب‌وهوا
-
-- درخواست آب‌وهوا باید با مختصات واقعی مقصد و نقاط انتخاب‌شده مسیر انجام شود.
-- تاریخ سفر را با بازه پیش‌بینی واقعی Provider تطبیق بده.
-- اگر تاریخ سفر خارج از افق پیش‌بینی است یا داده‌ای وجود ندارد، صریحاً وضعیت «پیش‌بینی در دسترس نیست» نمایش داده شود.
-- داده تاریخی یا میانگین اقلیمی را به‌عنوان پیش‌بینی زنده نمایش نده.
-- زمان به‌روزرسانی، واحد دما و محدودیت داده را مشخص کن.
-- درخواست‌ها را با رعایت rate limit و سیاست cache سرویس‌دهنده مدیریت کن.
-
-## 8. برنامه‌ریزی سفر و ذخیره‌سازی
-
-- منطق تولید برنامه روزانه باید قابل تست، قابل توضیح و تا حد امکان deterministic باشد.
-- مسافت، زمان رانندگی، مدت سفر، ترتیب توقف‌ها و محدودیت منطقی رانندگی روزانه را در برنامه لحاظ کن.
-- برنامه غیرواقع‌بینانه را تشخیص بده و به کاربر هشدار بده؛ برنامه ناممکن را بی‌صدا تولید نکن.
-- کاربر باید بتواند توقفگاه‌ها و روز بازدید را ویرایش کند.
-- تا زمانی که Issue مشخصی cloud sync یا حساب کاربری را الزام نکرده، ذخیره‌سازی محلی کافی است؛ Backend یا ثبت‌نام اضافه نکن.
-- داده لازم برای بازکردن مجدد سفر را پایدار ذخیره کن و خطاهای خواندن/نوشتن و تغییر نسخه ساختار داده را مدیریت کن.
-- حذف سفر باید با تأیید کاربر انجام شود.
-
-## 9. رابط کاربری فارسی و Android
-
-- فارسی زبان اصلی و RTL جهت پیش‌فرض رابط است؛ ترتیب، alignment، آیکون‌های جهت‌دار و اجزای فرم را بررسی کن.
-- رشته‌های قابل مشاهده را در کد پراکنده نکن؛ از سازوکار localization پروژه استفاده کن.
-- صفحات باید در اندازه‌های رایج گوشی Android و با بزرگ‌نمایی متن قابل استفاده باشند.
-- برای loading، empty، error، offline و retry حالت مشخص داشته باش.
-- تاریخ، ساعت، فاصله و دما را با قالب مناسب نمایش بده؛ در منطق داخلی از مقدارهای استاندارد و بدون ابهام زمانی استفاده کن.
-- مجوزهای Android را فقط در صورت نیاز واقعی درخواست کن و هدف استفاده را روشن نگه دار.
-
-## 10. امنیت و تنظیمات
-
-- هیچ API key، token، رمز، keystore یا secret را در repository commit نکن.
-- کلیدهای لازم را از configuration امن یا GitHub Actions Secrets دریافت کن.
-- فایل نمونه تنظیمات فقط باید placeholder غیرمحرمانه داشته باشد.
-- اطلاعات سفر و داده شخصی را بی‌دلیل در log ثبت نکن.
-- داده دریافتی از سرویس بیرونی را قبل از استفاده اعتبارسنجی کن.
-- Backend را برای پنهان‌کردن کلیدها فقط در صورتی پیشنهاد یا اضافه کن که نیاز واقعی و Issue مشخص داشته باشد.
-
-## 11. تست و کنترل کیفیت
-
-برای هر تغییر مرتبط:
-- فایل‌های Dart تغییرکرده را با `dart format` قالب‌بندی کن.
-- `flutter analyze` را اجرا کن.
-- برای منطق دامنه، محاسبات مسیر/برنامه، parsing، repository و خطاها تست واحد بنویس.
-- برای جریان‌های مهم کاربر تست Widget یا integration مناسب اضافه کن.
-- تست‌ها نباید به در دسترس بودن API زنده وابسته باشند؛ سرویس‌های بیرونی را mock کن.
-- سناریوهای موفق، خالی، خطا و مرزی را پوشش بده.
-- تست موجود را برای سبزشدن CI حذف یا ضعیف نکن.
-- اگر خطای از قبل موجود مانع تست است، آن را از خطای ناشی از تغییر خودت تفکیک و گزارش کن.
-
-## 12. Build و انتشار APK
-
-- Workflow موجود در `.github/workflows` را پیش از ایجاد یا تغییر CI بررسی کن؛ Workflow تکراری نساز.
-- نسخه Flutter/Android مورد استفاده در CI را مشخص و build را reproducible نگه دار.
-- CI باید حداقل dependency resolution، format check، analyze و test را اجرا کند.
-- APK را با تنظیمات و معماری‌های هدف مستندشده تولید کن.
-- فایل APK را به‌عنوان artifact با نام و شماره نسخه روشن منتشر کن.
-- تا زمانی که workflow موفق نشده و APK روی Emulator یا دستگاه Android نصب و smoke-test نشده، آن را آماده انتشار اعلام نکن.
-- دستورهای build و محدودیت‌های واقعی را در README به‌روز نگه دار.
-
-## 13. معیار پایان هر Issue
-
-Issue فقط زمانی تکمیل است که:
-- Acceptance Criteria آن پیاده‌سازی شده باشد.
-- داده و سرویس واقعی در موارد لازم استفاده شده باشد و رفتار جعلی در مسیر production باقی نمانده باشد.
-- وضعیت‌های loading، empty، error و offline مرتبط پوشش داده شده باشند.
-- تست‌های مربوط اضافه/اصلاح شده و اجرا شده باشند.
-- format و analyze اجرا شده باشند یا blockerهای قبلی دقیق گزارش شوند.
-- مستندات مربوط به تنظیمات، Provider و محدودیت‌ها به‌روز شده باشند.
-- نتیجه کار با شواهد واقعی گزارش شود.
-
-## 14. قالب گزارش نهایی Copilot
-
-در پایان هر Issue این موارد را گزارش کن:
-1. **انجام‌شده:** رفتارهای واقعی که پیاده‌سازی شده‌اند.
-2. **فایل‌های تغییرکرده:** مسیر فایل‌های مهم.
-3. **اعتبارسنجی:** دستورهای دقیق اجراشده و نتیجه هرکدام.
-4. **محدودیت‌ها:** نیاز به API key، محدودیت Provider، تست‌نشده‌ها و کارهای باقی‌مانده.
-5. **معیارهای پذیرش:** برای هر معیار مشخص کن انجام شده یا باقی مانده است.
-
-اگر بخشی فقط UI، mock یا prototype است، آن را صریحاً همین‌طور معرفی کن؛ هرگز آن را قابلیت عملیاتی و کامل گزارش نکن.
+## Final report required for each Issue
+Report:
+1. Implemented behavior and remaining work.
+2. Changed files.
+3. Exact commands executed and observed outcomes.
+4. Tests not run and why.
+5. Provider/API requirements, security considerations and known limitations.
+6. Each acceptance criterion as verified or still open.
+7. Whether the Issue lifecycle was updated. Only mark Done when all criteria are genuinely complete.
