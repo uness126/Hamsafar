@@ -29,8 +29,10 @@
 1. محتوای این پوشه را در یک repository جدید GitHub با نام دلخواه قرار دهید.
 2. شاخه اصلی repository را `main` نگه دارید.
 3. به بخش **Actions** بروید و workflow با نام **Build Android APK** را اجرا کنید؛ با push روی `main` نیز خودکار اجرا می‌شود.
-4. پس از موفقیت، وارد اجرای workflow شوید و از قسمت **Artifacts** فایل `hamsafar-release-apk` را دریافت کنید.
+4. پس از موفقیت، وارد اجرای workflow شوید و از قسمت **Artifacts** فایل `hamsafar-release-apk-arm64` را دریافت کنید.
 5. فایل `app-release.apk` داخل ZIP خروجی قرار دارد.
+
+APK این workflow فقط برای دستگاه‌های Android با معماری ARM64 ساخته می‌شود؛ بیشتر گوشی‌های جدید از این معماری پشتیبانی می‌کنند.
 
 Workflow فایل‌های پایه Android را در محیط GitHub Actions ایجاد و سپس نسخه Release را می‌سازد.
 
