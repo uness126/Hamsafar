@@ -15,9 +15,12 @@ class AppDependencies extends InheritedWidget {
   final AppConfig config;
 
   static AppDependencies of(BuildContext context) {
-    final dependencies =
-        context.dependOnInheritedWidgetOfExactType<AppDependencies>();
-    assert(dependencies != null, 'AppDependencies is missing above this widget.');
+    final dependencies = context
+        .dependOnInheritedWidgetOfExactType<AppDependencies>();
+    assert(
+      dependencies != null,
+      'AppDependencies is missing above this widget.',
+    );
     return dependencies!;
   }
 

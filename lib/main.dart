@@ -36,8 +36,8 @@ class _AppBootstrapState extends State<AppBootstrap> {
 
   @override
   Widget build(BuildContext context) => AppDependencies(
-        controller: _controller,
-        config: _config,
-        child: const TravelMateApp(),
-      );
+    controller: _controller,
+    config: _config,
+    child: const TravelMateApp(),
+  );
 }

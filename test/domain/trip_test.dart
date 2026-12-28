@@ -7,16 +7,15 @@ void main() {
     DateTime? startDate,
     DateTime? endDate,
     Iterable<String> interests = const ['طبیعت'],
-  }) =>
-      Trip(
-        origin: const City(id: 'tehran', name: 'تهران'),
-        destination: const City(id: 'shiraz', name: 'شیراز'),
-        startDate: startDate ?? DateTime(2026, 7, 1),
-        endDate: endDate ?? DateTime(2026, 7, 3),
-        transportMode: TransportMode.car,
-        pace: TravelPace.balanced,
-        interests: interests,
-      );
+  }) => Trip(
+    origin: const City(id: 'tehran', name: 'تهران'),
+    destination: const City(id: 'shiraz', name: 'شیراز'),
+    startDate: startDate ?? DateTime(2026, 7, 1),
+    endDate: endDate ?? DateTime(2026, 7, 3),
+    transportMode: TransportMode.car,
+    pace: TravelPace.balanced,
+    interests: interests,
+  );
 
   test('trip duration includes both start and end dates', () {
     expect(createTrip().durationInDays, 3);

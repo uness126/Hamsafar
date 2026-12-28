@@ -15,8 +15,8 @@ class Trip {
     required this.pace,
     required Iterable<String> interests,
     Iterable<Stopover> stopovers = const [],
-  })  : interests = List.unmodifiable(interests),
-        stopovers = List.unmodifiable(stopovers) {
+  }) : interests = List.unmodifiable(interests),
+       stopovers = List.unmodifiable(stopovers) {
     if (origin.name.trim().isEmpty || destination.name.trim().isEmpty) {
       throw ArgumentError('Trip origin and destination are required.');
     }

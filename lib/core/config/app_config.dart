@@ -1,30 +1,24 @@
 class AppConfig {
-  const AppConfig({
-    this.routingApiBaseUrl,
-    this.weatherApiBaseUrl,
-  });
+  const AppConfig({this.routingApiBaseUrl, this.weatherApiBaseUrl});
 
   factory AppConfig.fromEnvironment() => AppConfig.fromValues(
-        routingApiBaseUrl:
-            const String.fromEnvironment('ROUTING_API_BASE_URL'),
-        weatherApiBaseUrl:
-            const String.fromEnvironment('WEATHER_API_BASE_URL'),
-      );
+    routingApiBaseUrl: const String.fromEnvironment('ROUTING_API_BASE_URL'),
+    weatherApiBaseUrl: const String.fromEnvironment('WEATHER_API_BASE_URL'),
+  );
 
   factory AppConfig.fromValues({
     String? routingApiBaseUrl,
     String? weatherApiBaseUrl,
-  }) =>
-      AppConfig(
-        routingApiBaseUrl: _optionalHttpsUri(
-          routingApiBaseUrl ?? '',
-          'ROUTING_API_BASE_URL',
-        ),
-        weatherApiBaseUrl: _optionalHttpsUri(
-          weatherApiBaseUrl ?? '',
-          'WEATHER_API_BASE_URL',
-        ),
-      );
+  }) => AppConfig(
+    routingApiBaseUrl: _optionalHttpsUri(
+      routingApiBaseUrl ?? '',
+      'ROUTING_API_BASE_URL',
+    ),
+    weatherApiBaseUrl: _optionalHttpsUri(
+      weatherApiBaseUrl ?? '',
+      'WEATHER_API_BASE_URL',
+    ),
+  );
 
   final Uri? routingApiBaseUrl;
   final Uri? weatherApiBaseUrl;
