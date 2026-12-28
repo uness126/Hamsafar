@@ -1,17 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:travelmate/iran_map_weather.dart';
+
+import 'package:travelmate/main.dart';
 
 void main() {
   testWidgets('selecting a city updates its sample weather', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Directionality(
-          textDirection: TextDirection.rtl,
-          child: Scaffold(body: IranMapWeatherCard()),
-        ),
-      ),
-    );
+    await tester.pumpWidget(const AppBootstrap());
+    await tester.pumpAndSettle();
 
     expect(find.text('تهران'), findsWidgets);
     expect(find.text('۲۴°'), findsWidgets);

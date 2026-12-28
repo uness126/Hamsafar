@@ -24,7 +24,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.50.4'
           cache: true
 
       - name: Generate Android platform files
@@ -38,6 +38,9 @@ jobs:
 
       - name: Resolve dependencies
         run: flutter pub get
+
+      - name: Check Dart formatting
+        run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Analyze Dart code
         run: flutter analyze --no-fatal-infos
