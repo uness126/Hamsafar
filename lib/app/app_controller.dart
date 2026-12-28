@@ -8,7 +8,7 @@ enum LoadStatus { initial, loading, success, failure }
 
 class AppController extends ChangeNotifier {
   AppController({required CityWeatherRepository cityWeatherRepository})
-    : _cityWeatherRepository = cityWeatherRepository;
+      : _cityWeatherRepository = cityWeatherRepository;
 
   final CityWeatherRepository _cityWeatherRepository;
   LoadStatus _weatherStatus = LoadStatus.initial;

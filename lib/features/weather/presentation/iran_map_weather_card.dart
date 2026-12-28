@@ -67,51 +67,51 @@ class IranMapWeatherCard extends StatelessWidget {
               const SizedBox(height: 14),
               switch (controller.weatherStatus) {
                 LoadStatus.initial || LoadStatus.loading => const SizedBox(
-                  height: 250,
-                  child: Center(child: CircularProgressIndicator()),
-                ),
+                    height: 250,
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
                 LoadStatus.failure => _WeatherError(
-                  failure: controller.weatherFailure!,
-                  onRetry: controller.retryCityWeather,
-                ),
+                    failure: controller.weatherFailure!,
+                    onRetry: controller.retryCityWeather,
+                  ),
                 LoadStatus.success when controller.cityWeather.isEmpty =>
                   const SizedBox(
                     height: 150,
                     child: Center(child: Text('داده آب‌وهوا در دسترس نیست.')),
                   ),
                 LoadStatus.success => LayoutBuilder(
-                  builder: (context, constraints) {
-                    const mapHeight = 250.0;
-                    return SizedBox(
-                      height: mapHeight,
-                      child: Stack(
-                        clipBehavior: Clip.hardEdge,
-                        children: [
-                          Positioned.fill(
-                            child: CustomPaint(
-                              painter: _IranMapPainter(
-                                fillColor: colorScheme.primaryContainer
-                                    .withValues(alpha: 0.72),
-                                borderColor: colorScheme.primary.withValues(
-                                  alpha: 0.42,
+                    builder: (context, constraints) {
+                      const mapHeight = 250.0;
+                      return SizedBox(
+                        height: mapHeight,
+                        child: Stack(
+                          clipBehavior: Clip.hardEdge,
+                          children: [
+                            Positioned.fill(
+                              child: CustomPaint(
+                                painter: _IranMapPainter(
+                                  fillColor: colorScheme.primaryContainer
+                                      .withValues(alpha: 0.72),
+                                  borderColor: colorScheme.primary.withValues(
+                                    alpha: 0.42,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          for (final item in controller.cityWeather)
-                            _positionMarker(
-                              context,
-                              item,
-                              constraints.maxWidth,
-                              mapHeight,
-                              controller.selectedCityId == item.city.id,
-                              () => controller.selectCity(item.city.id),
-                            ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
+                            for (final item in controller.cityWeather)
+                              _positionMarker(
+                                context,
+                                item,
+                                constraints.maxWidth,
+                                mapHeight,
+                                controller.selectedCityId == item.city.id,
+                                () => controller.selectCity(item.city.id),
+                              ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
               },
               if (selected != null) ...[
                 const SizedBox(height: 12),
@@ -220,22 +220,22 @@ class _WeatherError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 170,
-    child: Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(_failureLabel(failure)),
-          const SizedBox(height: 8),
-          TextButton.icon(
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded),
-            label: const Text('تلاش دوباره'),
+        height: 170,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(_failureLabel(failure)),
+              const SizedBox(height: 8),
+              TextButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('تلاش دوباره'),
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
 
 class _CityMarker extends StatelessWidget {
@@ -320,28 +320,28 @@ const _cityMapPositions = <String, Offset>{
 };
 
 IconData _conditionIcon(WeatherCondition condition) => switch (condition) {
-  WeatherCondition.clear => Icons.wb_sunny_rounded,
-  WeatherCondition.cloudy => Icons.cloud_queue_rounded,
-  WeatherCondition.hot => Icons.thermostat_rounded,
-  WeatherCondition.rainy => Icons.water_drop_outlined,
-  WeatherCondition.unknown => Icons.cloud_outlined,
-};
+      WeatherCondition.clear => Icons.wb_sunny_rounded,
+      WeatherCondition.cloudy => Icons.cloud_queue_rounded,
+      WeatherCondition.hot => Icons.thermostat_rounded,
+      WeatherCondition.rainy => Icons.water_drop_outlined,
+      WeatherCondition.unknown => Icons.cloud_outlined,
+    };
 
 String _conditionLabel(WeatherCondition condition) => switch (condition) {
-  WeatherCondition.clear => 'آفتابی',
-  WeatherCondition.cloudy => 'نیمه‌ابری',
-  WeatherCondition.hot => 'گرم',
-  WeatherCondition.rainy => 'بارانی',
-  WeatherCondition.unknown => 'نامشخص',
-};
+      WeatherCondition.clear => 'آفتابی',
+      WeatherCondition.cloudy => 'نیمه‌ابری',
+      WeatherCondition.hot => 'گرم',
+      WeatherCondition.rainy => 'بارانی',
+      WeatherCondition.unknown => 'نامشخص',
+    };
 
 String _failureLabel(AppFailure failure) => switch (failure) {
-  NetworkFailure() => 'ارتباط با سرویس برقرار نشد.',
-  NotFoundFailure() => 'اطلاعات موردنظر پیدا نشد.',
-  InvalidDataFailure() => 'پاسخ سرویس قابل‌استفاده نیست.',
-  ConfigurationFailure() => 'تنظیمات سرویس کامل نیست.',
-  UnexpectedFailure() => 'دریافت اطلاعات با خطا روبه‌رو شد.',
-};
+      NetworkFailure() => 'ارتباط با سرویس برقرار نشد.',
+      NotFoundFailure() => 'اطلاعات موردنظر پیدا نشد.',
+      InvalidDataFailure() => 'پاسخ سرویس قابل‌استفاده نیست.',
+      ConfigurationFailure() => 'تنظیمات سرویس کامل نیست.',
+      UnexpectedFailure() => 'دریافت اطلاعات با خطا روبه‌رو شد.',
+    };
 
 String _persianDigits(String value) {
   const latin = '0123456789';

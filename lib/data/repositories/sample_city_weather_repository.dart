@@ -61,24 +61,24 @@ class SampleCityWeatherRepository implements CityWeatherRepository {
 
   @override
   Future<AppResult<List<CityWeather>>> fetchCityWeather() async => AppSuccess(
-    List.unmodifiable(
-      _sampleWeather.map(
-        (item) => CityWeather(
-          city: City(
-            id: item.id,
-            name: item.name,
-            coordinates: Coordinates(
-              latitude: item.latitude,
-              longitude: item.longitude,
+        List.unmodifiable(
+          _sampleWeather.map(
+            (item) => CityWeather(
+              city: City(
+                id: item.id,
+                name: item.name,
+                coordinates: Coordinates(
+                  latitude: item.latitude,
+                  longitude: item.longitude,
+                ),
+              ),
+              forecast: WeatherForecast(
+                temperatureCelsius: item.temperature,
+                condition: item.condition,
+                isSample: true,
+              ),
             ),
           ),
-          forecast: WeatherForecast(
-            temperatureCelsius: item.temperature,
-            condition: item.condition,
-            isSample: true,
-          ),
         ),
-      ),
-    ),
-  );
+      );
 }
