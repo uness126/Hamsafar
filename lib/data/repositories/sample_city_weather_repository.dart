@@ -23,7 +23,7 @@ class SampleCityWeatherRepository implements CityWeatherRepository {
       latitude: 35.69,
       longitude: 51.39,
       temperature: 24.0,
-      condition: WeatherCondition.clear,
+      condition: WeatherCondition.sunny,
     ),
     (
       id: 'mashhad',
@@ -39,7 +39,7 @@ class SampleCityWeatherRepository implements CityWeatherRepository {
       latitude: 32.65,
       longitude: 51.67,
       temperature: 26.0,
-      condition: WeatherCondition.clear,
+      condition: WeatherCondition.sunny,
     ),
     (
       id: 'shiraz',

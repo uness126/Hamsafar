@@ -1,4 +1,4 @@
-enum WeatherCondition { clear, cloudy, hot, rainy, unknown }
+enum WeatherCondition { sunny, clear, cloudy, hot, rainy, unknown }
 
 class WeatherForecast {
   const WeatherForecast({

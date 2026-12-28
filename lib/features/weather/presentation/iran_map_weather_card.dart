@@ -320,6 +320,7 @@ const _cityMapPositions = <String, Offset>{
 };
 
 IconData _conditionIcon(WeatherCondition condition) => switch (condition) {
+      WeatherCondition.sunny => Icons.wb_sunny_rounded,
       WeatherCondition.clear => Icons.wb_sunny_rounded,
       WeatherCondition.cloudy => Icons.cloud_queue_rounded,
       WeatherCondition.hot => Icons.thermostat_rounded,
@@ -328,7 +329,8 @@ IconData _conditionIcon(WeatherCondition condition) => switch (condition) {
     };
 
 String _conditionLabel(WeatherCondition condition) => switch (condition) {
-      WeatherCondition.clear => 'آفتابی',
+      WeatherCondition.sunny => 'آفتابی',
+      WeatherCondition.clear => 'صاف',
       WeatherCondition.cloudy => 'نیمه‌ابری',
       WeatherCondition.hot => 'گرم',
       WeatherCondition.rainy => 'بارانی',
