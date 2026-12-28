@@ -3,7 +3,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, dev]
 
 permissions:
   contents: read
@@ -29,6 +29,12 @@ jobs:
 
       - name: Generate Android platform files
         run: flutter create --platforms=android --project-name travelmate .
+
+      - name: Apply app launcher icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          cp assets/app_icon.png android/app/src/main/res/drawable-nodpi/ic_launcher.png
+          sed -i 's|@mipmap/ic_launcher|@drawable/ic_launcher|g' android/app/src/main/AndroidManifest.xml
 
       - name: Resolve dependencies
         run: flutter pub get
